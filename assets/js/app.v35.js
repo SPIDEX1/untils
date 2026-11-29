@@ -78,40 +78,8 @@ $("q").oninput=e=>{
  show("home");render()};
 $("grid").onclick=e=>{const c=e.target.closest(".card");if(c)openGame(c.dataset.g)};
 
-/* ---- Untils SDK (demo) ---- */
-function log(t){console.log("[untils-sdk] "+t)}
-const UntilsSDK={
- gameplayStart(){log("sdk.gameplayStart()")},
- gameplayStop(){log("sdk.gameplayStop()")},
- _ad(kind,done){
-  log("sdk."+kind+"() -> game paused + muted");
-  let n=3;$("ad").classList.add("show");
-  const t=()=>{$("adt").textContent="Ad ends in "+n+"s";if(n--<=0){clearInterval(i);$("ad").classList.remove("show");log("ad finished -> game resumed");done(true)}};
-  t();const i=setInterval(t,1000)},
- commercialBreak(cb){this._ad("commercialBreak",cb)},
- rewardedBreak(cb){this._ad("rewardedBreak",ok=>{log("reward granted: true");cb(ok)})}
-};
-
-/* ---- Demo game ---- */
-const cv=$("cv"),cx=cv.getContext("2d");
-let GW=800,GH=500,score=0,time=15,orb,run=false,paused=false,raf,last;
 const isMobile=()=>innerWidth<=800||(matchMedia("(pointer:coarse)").matches&&innerHeight<=520);
-function sizeCanvas(){
- const st=$("stage");let w=800,hh=500;
- if(st.classList.contains("fs")){const W=st.clientWidth||innerWidth,H=st.clientHeight||innerHeight,k=Math.min(1,1280/Math.max(W,H));w=Math.round(W*k);hh=Math.round(H*k)}
- if(cv.width!=w||cv.height!=hh){GW=w;GH=hh;cv.width=w;cv.height=hh;if(orb)spawn();draw()}
-}
-function spawn(){const r=34*Math.min(GW,GH)/500;orb={x:r+20+Math.random()*(GW-2*r-40),y:r+60+Math.random()*(GH-2*r-80),r}}
-function draw(){const f=Math.max(14,Math.round(GH/26));cx.fillStyle="#04060c";cx.fillRect(0,0,GW,GH);
- if(run){cx.shadowColor="#2f7bff";cx.shadowBlur=30;cx.fillStyle="#4d93ff";cx.beginPath();cx.arc(orb.x,orb.y,orb.r,0,7);cx.fill();cx.shadowBlur=0}
- cx.fillStyle="#fff";cx.font=f+"px sans-serif";cx.textAlign="left";cx.fillText("Score "+score,20,f+16);cx.textAlign="right";cx.fillText("Time "+Math.max(0,time).toFixed(1),GW-20,f+16)}
-function loop(t){if(!run)return;time-=(t-last)/1000;last=t;draw();if(time<=0){end();return}raf=requestAnimationFrame(loop)}
-function begin(){score=0;time=15;sizeCanvas();spawn();resume()}
-function resume(){["start","over","pause"].forEach(i=>$(i).classList.remove("show"));paused=false;run=true;UntilsSDK.gameplayStart();last=performance.now();raf=requestAnimationFrame(loop)}
-function end(){run=false;draw();UntilsSDK.gameplayStop();UntilsSDK.commercialBreak(()=>{$("sc").textContent="You scored "+score;$("over").classList.add("show")})}
-function pauseGame(){if(!run)return;run=false;cancelAnimationFrame(raf);UntilsSDK.gameplayStop();paused=true;$("pause").classList.add("show")}
-function stopGame(){killFrame();if(run){run=false;cancelAnimationFrame(raf);UntilsSDK.gameplayStop()}paused=false;$("pause").classList.remove("show");$("over").classList.remove("show");$("start").classList.add("show");$("ad").classList.remove("show")}
-cv.onpointerdown=e=>{if(!run)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*GW/b.width,y=(e.clientY-b.top)*GH/b.height;if(Math.hypot(x-orb.x,y-orb.y)<orb.r+10){score++;spawn()}};
+function stopGame(){killFrame();$("start").classList.add("show")}
 const inFsNow=()=>$("stage").classList.contains("fs");
 const MOBDEV=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<820);
 if(MOBDEV)document.documentElement.classList.add("mobdev");
@@ -155,10 +123,6 @@ $("play").onclick=()=>{const g=L[cur];if(!g)return;const p=$("start").querySelec
  let sv="";try{const t=localStorage.getItem("untils_save:"+g.key);if(t)sv="#us="+btoa(unescape(encodeURIComponent(t)))}catch(e){}f.src=(g.pv?"/play/"+g.pv:"/live/"+g.key)+"/index.html"+sv;$("stage").appendChild(f);try{if(!g.pv)countPlay(g)}catch(e){}};
  $("start").classList.remove("show","paused");
  if(MOBDEV&&wantO!=="both"&&isMobile())waitO(go);else go()};
-$("again").onclick=()=>{if(isMobile()&&!inFsNow())enterFs();begin()};
-$("pause").onclick=()=>{if(isMobile()&&!inFsNow())enterFs();if(paused)resume()};
-$("rw").onclick=()=>{$("over").classList.remove("show");UntilsSDK.rewardedBreak(()=>{time=5;resume()})};
-document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseGame()});
 
 /* ---- game page: details, votes, more games ---- */
 const info={};
@@ -239,7 +203,7 @@ function openGame(name){
  {const tb=document.querySelector(".tb");if(tb)tb.classList.toggle("pvm",!!L[name].pv)}
  VC={l:0,d:0};PL=0;rLoad=true;paintVotes();show("game");
  fetch("/api/votes?g="+L[name].key+"&vid="+vid).then(r=>r.json()).then(d=>{if(cur==name){rLoad=false;if(!d.error){VC={l:d.l,d:d.d};PL=d.plays||0;votes[name]=d.mine}paintVotes()}}).catch(()=>{if(cur==name){rLoad=false;paintVotes()}});
- if(!isMobile()&&!(L[name].device=="desktop"&&MOBDEV))setTimeout(()=>{if(cur==name&&!run)$("play").click()},80);
+ if(!isMobile()&&!(L[name].device=="desktop"&&MOBDEV))setTimeout(()=>{if(cur==name)$("play").click()},80);
 }
 $("more").onclick=e=>{const b=e.target.closest(".tile");if(b)openGame(b.dataset.g)};
 $("devh").onclick=e=>{if(e.target.closest("button"))devPanel()};
@@ -297,7 +261,7 @@ function placeBtn(){
  if(!pos.set){fsb.style.left=M+"px";fsb.style.top=M+"px";return}
  const r=range();fsb.style.left=(M+pos.x*r.mx)+"px";fsb.style.top=(M+pos.y*r.my)+"px";
 }
-function refit(){fitStage();sizeCanvas();placeBtn();checkRot()}
+function refit(){fitStage();placeBtn();checkRot()}
 function enterFs(){
  stage.classList.add("fs");document.documentElement.classList.add("fsmode");if(VM)VM.content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
  const rq=stage.requestFullscreen||stage.webkitRequestFullscreen;
@@ -307,7 +271,7 @@ function enterFs(){
 }
 function leftFs(){stage.classList.remove("fs","pfs");pseudo=false;document.documentElement.classList.remove("fsmode");if(VM&&VM0)VM.content=VM0;if(stagePH&&stagePH.parentNode){stagePH.parentNode.replaceChild(stage,stagePH)}stagePH=null;fitStage();wantO="both";playTok++;try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}checkRot();
  if($("gf")){holdGame($("gf"))}
- pauseGame();setTimeout(sizeCanvas,60)}
+}
 /* pause the running game (kept alive, hidden) so CONTINUE resumes from the same place */
 function holdGame(f){f.classList.add("gp");try{f.contentWindow.postMessage({untils:1,ev:"pause"},"*")}catch(e){}{const sp=$("play").querySelector("span");if(sp)sp.textContent="CONTINUE"}$("start").classList.add("show","paused")}
 function resumeHeld(g,f){
@@ -366,7 +330,7 @@ function buildBanner(){try{
  box.onclick=e=>{if(sw){sw=false;return}const d=e.target.closest(".pb-d i");if(d){go(+d.dataset.i);start();return}const sl=e.target.closest(".pb-s");if(sl)openGame(sl.dataset.g)};
 }catch(err){console.error(err)}}
 
-function startApp(){render();draw();buildBanner();route(location.pathname)}
+function startApp(){render();buildBanner();route(location.pathname)}
 const SU="https://fjfkwfklglovuxeecxsg.supabase.co/storage/v1/object/public/game-icons/";
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fd=t=>{try{return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return""}};

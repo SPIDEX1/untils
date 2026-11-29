@@ -111,7 +111,7 @@
   }
   new MutationObserver(onGame).observe(info, { childList: true });
   P.onChange(function () { paintFav(); render(); });
-  ["play", "again"].forEach(function (id) {
+  ["play"].forEach(function (id) {
     var b = document.getElementById(id);
     if (b) b.addEventListener("click", function () { var k = key(); if (k && !(L[cur] && L[cur].pv)) P.addRecent(k, gname(), icon()); });
   });
