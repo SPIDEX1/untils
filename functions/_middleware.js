@@ -6,12 +6,12 @@ import { loadWinter, winterActive, winterHead } from "./_winter.js";
       Never touches game files, admin, dashboard, API or assets. */
 const DEV_HOST = "developer.untils.in";
 const MAIN = /^(www\.)?untils\.in$/;
-const DEV_PATHS = /^\/(dashboard|account|inspector|docs)(\/|$)/;
+const DEV_PATHS = /^\/(dashboard|account|billing|inspector|docs)(\/|$)/;
 const PASS = /^\/(api|assets|play|sdk)(\/|$)|^\/(favicon\.ico|favicon-32\.png|apple-touch-icon\.png|icon-192\.png)$/;
 const MAIN_URL = "https://untils.in";
-const DEV_ROBOTS = "User-agent: *\nAllow: /\nDisallow: /dashboard/\nDisallow: /account/\nDisallow: /inspector/\nDisallow: /play/\n\nSitemap: https://" + DEV_HOST + "/sitemap.xml\n";
+const DEV_ROBOTS = "User-agent: *\nAllow: /\nDisallow: /dashboard/\nDisallow: /account/\nDisallow: /billing/\nDisallow: /inspector/\nDisallow: /play/\n\nSitemap: https://" + DEV_HOST + "/sitemap.xml\n";
 const DEV_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://' + DEV_HOST + '/</loc><priority>1.0</priority></url>\n<url><loc>https://' + DEV_HOST + '/docs/</loc><priority>0.8</priority></url>\n</urlset>\n';
-const SKIP = /^\/(admin|api|live|play|sdk|assets)(\/|$)|^\/developers\/(dashboard|account|inspector)(\/|$)/;
+const SKIP = /^\/(admin|api|live|play|sdk|assets)(\/|$)|^\/developers\/(dashboard|account|billing|inspector)(\/|$)/;
 const WSKIP = /^\/(admin|api|play|sdk|assets|live|cdn-cgi)(\/|$)/; /* winter is never added to the admin portal or to game files */
 const strip = q => (q.replace(/^\/developers/, "") || "/");
 export async function onRequest(ctx) {

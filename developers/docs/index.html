@@ -18,8 +18,8 @@
 <meta property="og:url" content="https://developer.untils.in/docs/">
 <meta property="og:image" content="https://untils.in/assets/img/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/assets/css/style.css?v=78"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap"><link rel="stylesheet" href="/assets/css/theme.v8.css">
-<link rel="stylesheet" href="/assets/css/developers.v8.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=79"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap"><link rel="stylesheet" href="/assets/css/theme.v8.css">
+<link rel="stylesheet" href="/assets/css/developers.v8.css?v=12">
 <link rel="stylesheet" href="/assets/css/dev-ui.css?v=20">
 <link rel="stylesheet" href="/assets/css/loader.css?v=1"></head>
 <body class="dvp"><style>
@@ -89,7 +89,7 @@ main.doc{overflow-x:clip!important;overflow-y:visible!important}.doc .grp{scroll
 <tr><td>Format</td><td>One <code>.zip</code> file. <code>index.html</code> at the top (not inside a sub-folder).</td></tr>
 <tr><td>Max size</td><td>50 MB. We recommend under 20 MB so the game loads fast on mobile data.</td></tr>
 <tr><td>File paths</td><td>Use <b>relative</b> paths: <code>game.js</code>, <code>img/hero.png</code>. Do not start paths with <code>/</code>, because your game runs inside <code>/live/...</code>.</td></tr>
-<tr><td>Technology</td><td>HTML5, JavaScript, Canvas, WebGL, WebAssembly. Web exports from Unity, Cocos, Godot, Construct and GDevelop work as long as the export has an <code>index.html</code>. Unity, Cocos, Godot, Construct and GDevelop each have their own SDK.</td></tr>
+<tr><td>Technology</td><td>HTML5, JavaScript, Canvas, WebGL, WebAssembly. Web exports from Unity, Cocos, Godot, Construct, GDevelop and GameMaker work as long as the export has an <code>index.html</code>. Unity, Cocos, Godot, Construct, GDevelop and GameMaker each have their own SDK.</td></tr>
 <tr><td>Starts by itself</td><td>No login, no installs, no pop-ups. The game must start from the Play screen.</td></tr>
 </table>
 <div class="tip"><b>Good to know:</b> your game runs in a protected sandbox. It cannot read UNTILS accounts or cookies. Browser <code>localStorage</code> is saved for you automatically, and the SDK gives you a cleaner way to save (see below).</div>
@@ -109,7 +109,7 @@ main.doc{overflow-x:clip!important;overflow-y:visible!important}.doc .grp{scroll
 &lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation}&lt;/style&gt;</code></pre>
 </section>
 <section class="sec" id="engines" data-l="Engines">
-<h2>Unity, Cocos, Godot, Construct, GDevelop and other engines</h2>
+<h2>Unity, Cocos, Godot, Construct, GDevelop, GameMaker and other engines</h2>
 <p>Web (HTML5) exports from game engines work if the zip follows the same rules as above: <code>index.html</code> at the top, relative paths, under 50 MB.</p>
 <h3>Unity (WebGL)</h3>
 <ol>
@@ -139,6 +139,12 @@ main.doc{overflow-x:clip!important;overflow-y:visible!important}.doc .grp{scroll
 <li>Check that <code>index.html</code> is at the top of the zip. If everything is inside a folder, zip the <b>contents</b> of that folder.</li>
 </ol>
 <div class="tip"><b>Using GDevelop?</b> Use the <a href="#gdevelop">GDevelop SDK</a>. It is an extension with ready-made actions, conditions and expressions for saves, gameplay events and pause handling.</div>
+<h3>GameMaker (HTML5)</h3>
+<ol>
+<li>Choose the <b>HTML5</b> target, then <b>Build &rarr; Create Executable</b>, and keep the zip.</li>
+<li>Check that <code>index.html</code> is at the top of the zip. If everything is inside a folder, zip the <b>contents</b> of that folder.</li>
+</ol>
+<div class="tip"><b>Using GameMaker?</b> Use the <a href="#gamemaker">GameMaker SDK</a>. It gives you simple GML commands for saves, gameplay events and pause handling.</div>
 </section>
 <div class="gnx"><a href="#g-kit">Digital Kit &rarr;</a></div>
 </div>
@@ -735,6 +741,77 @@ Game over
 </ul>
 <p>This SDK is in <b>beta</b>. If you find a problem, please tell us through the <a href="/contact/">contact page</a> and include your GDevelop version and the message in the browser console.</p>
 </section>
+<section class="sec" id="gamemaker" data-l="GameMaker SDK">
+<h2>GameMaker SDK <small style="font-size:14px;color:#6b7c93">(beta, GameMaker, HTML5)</small></h2>
+<p>This is a GameMaker <b>extension and script</b>. It gives you simple GML commands such as <code>untils_save_real()</code> and <code>untils_gameplay_start()</code> for saves, gameplay events and pause handling. The web SDK is already inside it, so there is nothing else to copy.</p>
+<table class="dl-t">
+<tr><th>Your engine</th><th>SDK version</th><th>Download</th></tr>
+<tr><td><b>GameMaker</b><br><small>HTML5 export</small></td><td>GameMaker SDK 1.0.0</td><td><div class="btns"><a href="/sdk/gamemaker/UntilsSDK-GameMaker.zip" download aria-label="Download for GameMaker" title="Download for GameMaker"><svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg><span class="tx">Download for GameMaker</span><span class="sh">GameMaker</span></a></div></td></tr>
+</table>
+<h3>Install</h3>
+<p>Unzip the download. It has the package <code>UntilsSDK.yymps</code>, the two source files and a README.</p>
+<ol>
+<li><b>Quick way.</b> In GameMaker open the <b>Tools</b> menu, choose <b>Import Local Package</b>, pick <code>UntilsSDK.yymps</code>, select everything and press <b>Import</b>.</li>
+<li><b>Manual way</b> (if the package does not import, it takes about 2 minutes):
+<ul>
+<li>Create a <b>script</b> asset named <code>Untils</code> and paste the whole text of <code>Untils.gml</code> into it.</li>
+<li>Create an <b>extension</b> asset named <code>UntilsSDK</code> and add the file <code>untils_gm.js</code> to it.</li>
+<li>In that file add two functions: <code>untils_gm_n</code> (return type <b>Double</b>, arguments <b>String, String, Double</b>) and <code>untils_gm_s</code> (return type <b>String</b>, arguments <b>String, String, String</b>). Use the same text for the name and the external name.</li>
+</ul></li>
+</ol>
+<h3>Use it</h3>
+<p>Make one <b>persistent</b> object. Start the SDK in its Create event and call <code>untils_tick()</code> in its Step event (it mutes the sound while the tab is hidden). Wait for <code>untils_ready()</code> before you read saved values.</p>
+<pre><code>// Create event of the persistent object
+untils_start();
+started = false;
+
+// Step event
+untils_tick();
+if (untils_ready() &amp;&amp; !started) {
+    started = true;
+    global.level = untils_load_real("level", 1);
+    untils_loading_finished();
+}
+
+// when a round starts
+untils_gameplay_start();
+
+// when the player loses or finishes
+untils_gameplay_stop();
+untils_save_real("level", global.level);</code></pre>
+<h3>Export and upload</h3>
+<ol>
+<li>Choose the <b>HTML5</b> target, then <b>Build &rarr; Create Executable</b>. You get a zip.</li>
+<li>Open the zip and check that <code>index.html</code> is at the top (if everything is inside a folder, zip the <b>contents</b> of that folder).</li>
+<li>Upload it in your dashboard. UNTILS then opens the <a href="#inspector">Inspector view</a> and shows <b>GameMaker SDK</b> when the SDK works.</li>
+</ol>
+<h3>Commands</h3>
+<table>
+<tr><th>Command</th><th>What it does</th><th>Status</th></tr>
+<tr><td><code>untils_start()</code> / <code>untils_ready()</code></td><td>Start the SDK once. <code>untils_ready()</code> is true when the saved data is loaded.</td><td>Live</td></tr>
+<tr><td><code>untils_save_real(key, number)</code> / <code>untils_save_string(key, text)</code></td><td>Saves progress for the player on UNTILS (about 900 KB per game). When you test on your own computer, it is saved in your browser.</td><td>Live</td></tr>
+<tr><td><code>untils_load_real(key, default)</code> / <code>untils_load_string(key, default)</code> / <code>untils_has_key(key)</code></td><td>Read saved values. You get the default when nothing is saved yet.</td><td>Live</td></tr>
+<tr><td><code>untils_delete_key(key)</code> / <code>untils_delete_all()</code></td><td>Delete one saved value or all of them.</td><td>Live</td></tr>
+<tr><td><code>untils_gameplay_start()</code> / <code>untils_gameplay_stop()</code></td><td>Real play starts or stops (death, menu, pause). Repeated calls are ignored.</td><td>Live</td></tr>
+<tr><td><code>untils_loading_start()</code> / <code>untils_loading_finished()</code></td><td>Optional. Say when your game is loading more content and when the menu is ready.</td><td>Live</td></tr>
+<tr><td><code>untils_tick()</code> / <code>untils_paused()</code></td><td>The sound is muted while UNTILS pauses the game (tab hidden) and comes back later. <code>untils_paused()</code> tells you when to stop your own game logic. <code>untils_start(false)</code> switches the automatic sound pause off.</td><td>Live</td></tr>
+<tr><td><code>untils_player_name()</code>, <code>untils_language()</code>, <code>untils_url_param(name)</code>, <code>untils_on_untils()</code>, <code>untils_is_mobile()</code>, <code>untils_version()</code></td><td>Handy values. Everyone is "Guest" for now. <code>untils_on_untils()</code> is false when you test on your own computer.</td><td>Basic</td></tr>
+<tr><td><code>untils_request_fullscreen()</code> / <code>untils_exit_fullscreen()</code></td><td>Ask UNTILS to enter or leave fullscreen. Call from a click or touch.</td><td>Live</td></tr>
+<tr><td><code>untils_track(name)</code></td><td>Send your own event, for example <code>level_complete</code>. Name up to 40 characters. Stats come later.</td><td>Reserved</td></tr>
+<tr><td><code>untils_show_ad()</code></td><td>Ads are not live yet. The game simply continues, and it will work when ads go live.</td><td>Reserved</td></tr>
+</table>
+<h3>If something goes wrong</h3>
+<ul>
+<li><b>"untils_gm_n not found" or a similar error:</b> the extension is missing or its two functions are not set up. Check the manual steps above, and use the <b>HTML5</b> target.</li>
+<li><b>The console says "Call untils_start() first":</b> a save or event command ran before the SDK was ready. Wait for <code>untils_ready()</code>.</li>
+<li><b>Progress is not saved:</b> do not use GameMaker's own browser storage or ini files for progress. Browser storage is blocked on UNTILS. Use <code>untils_save_real</code> and <code>untils_save_string</code>.</li>
+<li><b>Values are always the default:</b> you read them before <code>untils_ready()</code> was true.</li>
+<li><b>Sound does not start:</b> browsers only allow sound after the first tap or click. Start your music from a button press.</li>
+<li><b>Only HTML5:</b> on other targets the commands do nothing, and the two extension functions do not exist there.</li>
+<li><b>Large exports:</b> keep the zip under 50 MB. Compress images and audio.</li>
+</ul>
+<p>This SDK is in <b>beta</b>. If you find a problem, please tell us through the <a href="/contact/">contact page</a> and include your GameMaker version and the message in the browser console.</p>
+</section>
 <div class="gnx"><a class="g" href="#g-art">&larr; Game Art</a><a href="#g-test">Test and publish &rarr;</a></div>
 </div>
 <div class="grp" id="g-test" data-t="Test and publish">
@@ -773,6 +850,36 @@ Game over
 </ul>
 <p>Questions? Use the <a href="/contact/">contact page</a>.</p>
 </section>
+<section class="sec" id="revenue" data-l="Revenue and payouts">
+<h2>Revenue and payouts</h2>
+<div class="tip"><b>You keep 70%.</b> For every game on UNTILS, <b>UNTILS keeps 30%</b> of the revenue that the game earns and <b>you receive the other 70%</b>. The same split is used for every developer and every game.</div>
+<table>
+<tr><th>Revenue the game earns</th><th>You receive (70%)</th><th>UNTILS keeps (30%)</th></tr>
+<tr><td>&#8377;1,000</td><td><b>&#8377;700</b></td><td>&#8377;300</td></tr>
+<tr><td>&#8377;10,000</td><td><b>&#8377;7,000</b></td><td>&#8377;3,000</td></tr>
+<tr><td>&#8377;100,000</td><td><b>&#8377;70,000</b></td><td>&#8377;30,000</td></tr>
+</table>
+<p>"Revenue" means the money that UNTILS actually receives from advertising, and from any other income, that can be linked to your game. UNTILS does not take any other fee on top of its 30%. Your own bank or payment network may charge its own fees.</p>
+<h3>How to get paid</h3>
+<ol>
+<li>Open <b>Billing</b> in your developer dashboard (the button with the <b>$</b> icon at the top).</li>
+<li>Fill in your <b>full legal name</b>, <b>date of birth</b>, address, phone number and tax ID (<b>PAN</b> in India).</li>
+<li>Choose how you want to be paid: a <b>bank account in India</b> (account number and IFSC), a <b>bank account outside India</b> (account number, SWIFT code and, if you have one, IBAN) or <b>UPI</b>. Type the <b>beneficiary name</b> exactly as it is on the account.</li>
+<li>Confirm that you are <b>18 or older</b>, that the details are true and that you accept the revenue share terms. Press <b>Save billing details</b>.</li>
+<li>UNTILS checks your details. The Billing page shows <b>Under review</b>, <b>Verified</b> or <b>Needs changes</b>, and tells you what to fix. Every payment that UNTILS sends is listed on the same page.</li>
+</ol>
+<h3>Rules you should know</h3>
+<ul>
+<li><b>Only adults can be paid.</b> You must be <b>18 years of age or older</b>. Minors cannot add payout details and cannot receive payments.</li>
+<li>The bank account or UPI must belong to you or to your business, and the beneficiary name must match the account holder's name. A wrong detail can make a payment fail.</li>
+<li>Your details are used only to pay you and to follow the tax law. They are protected and are never shown to players. See the <a href="/privacy/">Privacy Policy</a>.</li>
+<li>You are responsible for the taxes on your earnings. Where the law requires it, UNTILS may deduct or withhold tax.</li>
+<li>Earnings from invalid or fake traffic, from clicks on ads by you or people you ask, or from content that breaks someone's rights can be held or taken back.</li>
+<li>The payout dates and the minimum payout amount will be published on the developer pages before the first payout.</li>
+</ul>
+<p>All the rules are in the <a href="/terms/#t-rev">Terms of Use</a>. Questions about money? Write to us from the <a href="/contact/">contact page</a>.</p>
+</section>
+
 <div class="gnx"><a class="g" href="#g-sdk">&larr; SDK</a></div>
 </div>
 </main>

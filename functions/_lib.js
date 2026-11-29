@@ -12,7 +12,8 @@ export async function me(req, env) {
   let role = null;
   if (env.LEADER_EMAIL && e === env.LEADER_EMAIL.trim().toLowerCase()) role = "leader";
   else if (await env.GAMES.get("staff:" + e)) role = "reviewer";
-  return { id: u.id, email: e, role };
+  const st = (u.user_metadata || {}).studio;
+  return { id: u.id, email: e, role, studio: st == null ? "" : Array.from(String(st).replace(/[\u0000-\u001f]/g, "").trim()).slice(0, 25).join("") };
 }
 export async function sign(env, s) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.PLAY_SECRET || "x"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);

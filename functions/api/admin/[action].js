@@ -2,6 +2,7 @@ import { notify } from "../../_mail.js";
 import { loadCats, saveCats, cleanCatName, decodeImg } from "../../_cats.js";
 import { purgeGame } from "../games.js";
 import { loadAbout, cleanAbout } from "../../_about.js";
+import { STATUS, METHODS, COUNTRIES, unseal, cleanPayment } from "../../_billing.js";
 import { WDEF, cleanWinter, forgetWinter, winterActive } from "../../_winter.js";
 import { J, me, sign, withStudio, getLock, unlocked, unlockTok, checkCode, hashCode, rnd, SUPA } from "../../_lib.js";
 const ID = /^[a-z0-9-]{8,40}$/, UID = /^[0-9a-f-]{36}$/, EM = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -167,6 +168,40 @@ export async function onRequest({ request, env, params, waitUntil }) {
     await saveCats(env, rest);
     if (/^\/cat-img\//.test(c.img || "")) { await env.GAMES.delete("catimg:" + slug); await env.GAMES.delete("catimg:" + slug + "-lg"); }
     return J({ ok: true, categories: rest });
+  }
+  /* ---- Developer payouts (leader): the payout details developers filled in, a status and a log of money sent ---- */
+  if (a === "bills") {
+    if (!lead) return J({ error: "Only the leader can do this." }, 403);
+    const out = []; let c;
+    do { const l = await env.GAMES.list({ prefix: "bill:", cursor: c });
+      const rs = await Promise.all(l.keys.map(k => env.GAMES.get(k.name, "json")));
+      rs.forEach(r => { if (!r) return; const tot = {}; (r.payments || []).forEach(p => { tot[p.currency] = Math.round(((tot[p.currency] || 0) + p.amount) * 100) / 100; });
+        out.push({ uid: r.uid, studio: r.studio || "", email: r.email, status: r.status, updatedAt: r.updatedAt, meta: r.meta || {}, paid: tot, payCount: (r.payments || []).length }); });
+      c = l.list_complete ? null : l.cursor; } while (c);
+    out.sort((x, y) => (x.status === "submitted" ? 0 : 1) - (y.status === "submitted" ? 0 : 1) || y.updatedAt - x.updatedAt);
+    return J({ bills: out, encrypted: !!env.BILLING_KEY });
+  }
+  if (a === "bill") {
+    if (!lead) return J({ error: "Only the leader can do this." }, 403);
+    const uid = q.get("uid") || ""; if (!UID.test(uid)) return J({ error: "Bad request." }, 400);
+    const r = await env.GAMES.get("bill:" + uid, "json"); if (!r) return J({ error: "Not found." }, 404);
+    const d = await unseal(env, r.data);
+    if (!d) return J({ error: "These details are encrypted and cannot be opened. Check that the BILLING_KEY secret is set." }, 500);
+    return J({ uid: r.uid, studio: r.studio || "", email: r.email, status: r.status, note: r.note || "", createdAt: r.createdAt, updatedAt: r.updatedAt, payments: r.payments || [], data: d, methods: METHODS, countries: COUNTRIES });
+  }
+  if ((a === "bill_set" || a === "bill_pay_add" || a === "bill_pay_del") && request.method === "POST") {
+    if (!lead) return J({ error: "Only the leader can do this." }, 403);
+    const uid = String(b.uid || ""); if (!UID.test(uid)) return J({ error: "Bad request." }, 400);
+    const bk = "bill:" + uid, r = await env.GAMES.get(bk, "json"); if (!r) return J({ error: "Not found." }, 404);
+    if (a === "bill_set") {
+      if (STATUS.indexOf(b.status) < 0) return J({ error: "Choose a status." }, 400);
+      r.status = b.status; r.note = String(b.note || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 300); r.reviewedAt = Date.now(); r.reviewedBy = u.email;
+    } else if (a === "bill_pay_add") {
+      const c = cleanPayment(b); if (c.error) return J({ error: c.error }, 400);
+      r.payments = (r.payments || []).concat([c.pay]).slice(-500);
+    } else r.payments = (r.payments || []).filter(p => p.id !== String(b.id || ""));
+    await env.GAMES.put(bk, JSON.stringify(r));
+    return J({ ok: true, status: r.status, note: r.note || "", payments: r.payments || [] });
   }
   /* ---- About page people (leader): name, role, email, Instagram and a long write-up ---- */
   if (a === "about") { if (!lead) return J({ error: "Only the leader can do this." }, 403); return J({ members: await loadAbout(env) }); }

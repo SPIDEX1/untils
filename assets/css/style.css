@@ -589,3 +589,9 @@ nav a{white-space:nowrap}
 .ab-chips li.mo{background:linear-gradient(135deg,#2fa8ff,#0a6cff);color:#fff;box-shadow:none}
 .ab-lc small{display:block;color:#5d7390;font-size:13px;line-height:1.55;font-weight:700}
 @media(max-width:600px){.ab-lc{padding:18px;border-radius:20px}.ab-chips li{padding:6px 12px;font-size:12.5px}}
+
+/* v79: highlighted rule box on legal pages */
+.lg-hl{margin:12px 0 16px;padding:18px 20px;border-radius:20px;background:linear-gradient(135deg,#2fa8ff,#7a3ffc);color:#fff;box-shadow:0 10px 26px rgba(60,80,220,.25)}
+.lg-hl b{display:block;font:800 clamp(20px,5vw,28px)/1.2 var(--fh);color:#fff}
+.lg-hl span{display:block;margin-top:8px;font-weight:700;font-size:15px;line-height:1.6;color:#eaf3ff}
+.lg-hl span b{display:inline;font:inherit;color:#fff}

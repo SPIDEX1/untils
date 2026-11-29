@@ -166,3 +166,18 @@ a.dv-sbtn,a.dv-cta,a.dv-signin,button.dv-sbtn,button.dv-cta,button.dv-signin{col
 #dvOut{background:linear-gradient(135deg,#ff6b6b,#e5173f)!important;color:#fff!important;box-shadow:0 6px 14px rgba(229,23,63,.35)!important}
 #dvOut:hover{background:linear-gradient(135deg,#ff5252,#c9102f)!important;box-shadow:0 10px 22px rgba(229,23,63,.45)!important}
 #dvOut svg{color:#fff}
+
+/* v12: Billing button in the developer header (same pill as Account, $ icon) */
+.hr .dv-bill{margin-right:10px}
+.hr .dv-bill+.dv-acc{margin-left:0}
+.hr .dv-bill[aria-current="page"]{background:linear-gradient(135deg,#2fa8ff,#0a6cff);color:#fff}
+body.dvp .hr .dv-bill{margin:0!important}
+
+/* v12: 70 / 30 split on the developer page */
+.dx-split{display:flex;max-width:760px;margin:6px auto 0;height:92px;border-radius:26px;overflow:hidden;box-shadow:var(--sh)}
+.dx-split>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:8px;text-align:center;color:#fff}
+.dx-split b{font:800 clamp(26px,6vw,40px)/1 var(--fh)}
+.dx-split span{margin-top:4px;font-weight:800;font-size:clamp(12px,2.6vw,14px)}
+.dx-sp-d{flex:70 1 0;background:linear-gradient(135deg,#2fbf5a,#79d46a)}
+.dx-sp-u{flex:30 1 0;background:linear-gradient(135deg,#ff9a1a,#ff5c7a)}
+@media(max-width:520px){.dx-split{height:84px;border-radius:20px}}
