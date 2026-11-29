@@ -1,5 +1,5 @@
 import { esc, slugOf, liveGames } from "./_seo.js";
-import { UI_CSS, canon, catsOf, gamesIn, infoOf, label, loadCats, tilesHTML } from "./_cats.js";
+import { MIN_CAT, UI_CSS, canon, catsOf, gamesIn, infoOf, label, loadCats, tilesHTML } from "./_cats.js";
 /* Home page: after the games grid come the category tiles and then a long text section. Built from the real live games. Not a route. */
 const clip = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; };
 const first = t => (String(t || "").match(/^.*?[.!?](\s|$)/) || [String(t || "")])[0].trim();
@@ -13,7 +13,7 @@ export const tilesSection = cats => UI_CSS + '<section class="cx-sec" aria-label
 export function textSection(games, cats) {
   const n = games.length;
   if (!n) return '<section class="hm-wrap"><div class="hm-text tx"><h2>Free online games on UNTILS</h2><p>UNTILS is a free place to play online games right in your browser, with nothing to download. New games are being added, so please check back soon.</p></div></section>';
-  const cs = catsOf(games, cats).map(c => ({ c, list: gamesIn(games, c) })).sort((a, b) => b.list.length - a.list.length || a.c.localeCompare(b.c));
+  const all = catsOf(games, cats).map(c => ({ c, list: gamesIn(games, c) })), big = all.filter(x => x.list.length >= MIN_CAT), cs = (big.length ? big : all).sort((a, b) => b.list.length - a.list.length || a.c.localeCompare(b.c));
   const top = games.slice().sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || (b.launched || 0) - (a.launched || 0)).slice(0, 5);
   const fresh = games.slice().sort((a, b) => (b.launched || 0) - (a.launched || 0)).slice(0, 5);
   /* each "Try" suggestion uses a different game (a game that sits in two categories is never repeated) */

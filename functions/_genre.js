@@ -1,5 +1,5 @@
 import { esc, slugOf } from "./_seo.js";
-import { CAT_INFO, UI_CSS, base, canon, catsOf, gamesIn, imgOf, infoOf, label, tipOf, tilesHTML } from "./_cats.js";
+import { CAT_INFO, MIN_CAT, UI_CSS, base, canon, catsOf, gamesIn, imgOf, infoOf, label, tipOf, tilesHTML } from "./_cats.js";
 /* /genre/ and /genre/<category>/ page builders. Pure functions (not a route). `cats` = the category list. */
 const clip = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; };
 /* same game card as the front page (name + shine show on pointer / finger hold) */
@@ -9,7 +9,7 @@ const BACK = '<div class="gx-bar"><a class="gx-back" href="/games/">← Back to 
 
 export function indexPage(games, cats) {
   const n = c => gamesIn(games, c).length;
-  const info = cats.map(c => '<h3><a href="/genre/' + esc(c.slug) + '/">' + esc(label(c.name)) + "</a>" + (n(c.name) ? " (" + n(c.name) + ")" : "") + "</h3><p>" + esc(infoOf(c.name)) + "</p>").join("");
+  const info = cats.filter(c => n(c.name) >= MIN_CAT).map(c => '<h3><a href="/genre/' + esc(c.slug) + '/">' + esc(label(c.name)) + "</a>" + (n(c.name) ? " (" + n(c.name) + ")" : "") + "</h3><p>" + esc(infoOf(c.name)) + "</p>").join("");
   return {
     title: "Game Categories - Browse Free Online Games | UNTILS", noindex: false,
     desc: "Browse free online games on UNTILS by category: " + cats.slice(0, 7).map(c => base(c.name)).join(", ") + " and more.",
@@ -42,7 +42,7 @@ export function catPage(games, seg, cats) {
     faq("How do I find more " + esc(cl) + " games?", "New games are added by independent developers all the time. Come back to this page, or use the search bar at the top to look for a game by name.") +
     "</div>";
   return {
-    title: L + " - Play Free Online | UNTILS", noindex: N === 0,
+    title: L + " - Play Free Online | UNTILS", noindex: N < MIN_CAT,
     desc: "Play free " + cl + " games online on UNTILS" + (N ? ": " + list.slice(0, 4).map(g => g.title).join(", ") + (N > 4 ? " and more." : ".") : ". New games coming soon."),
     h1: L,
     html: UI_CSS + BACK + "<h1>" + esc(L) + "</h1><p class=\"gx-lead\">" + esc(intro) + "</p>" + grid +

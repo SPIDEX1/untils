@@ -5,6 +5,8 @@ const FALLBACK_IMG = "/assets/img/u-icon.png?v=2";
 /* the built-in categories (used until the leader changes the list in the admin portal) */
 export const DEFAULT_CATS = NAMES.map(n => ({ name: n, slug: slugOf(n), img: "/assets/img/cat/" + slugOf(n) + ".webp?v=1", big: "/assets/img/cat/" + slugOf(n) + "-lg.webp?v=1" }));
 /* "Arcade" and "Arcade Games" are the same: the word Games is added automatically when a name is shown */
+/* a category page with fewer games than this is thin: it stays reachable but is noindex and left out of the sitemap and the text lists */
+export const MIN_CAT = 3;
 export const base = n => String(n || "").replace(/\s*games?\s*$/i, "").trim();
 export const label = n => base(n) + " Games";
 export async function loadCats(env) {
