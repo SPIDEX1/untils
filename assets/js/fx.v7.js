@@ -17,7 +17,7 @@
   });
   /* Accounts is a normal page link: let the icon play before leaving */
   document.addEventListener("click",function(e){
-    var a=e.target.closest('nav a[href="/developers/"]');
+    var a=e.target.closest('nav a[href="/developers/"],nav a[href^="https://developer.untils.in"]');
     if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
     e.preventDefault();setTimeout(function(){location.href=a.href},280);
   });

@@ -1,4 +1,4 @@
-/* 404 page: "Play a surprise game" opens a random live game. */
+/* 404 page: "Roll a lucky game" opens a random live game. */
 (function () {
   "use strict";
   var b = document.getElementById("nfSurprise"); if (!b) return;
@@ -13,14 +13,14 @@
       return list;
     });
   }
-  function fail() { busy = false; b.disabled = false; b.classList.remove("rolling"); label.textContent = "PLAY A SURPRISE GAME"; m.textContent = "Could not find a game right now. Please check your internet and try again."; }
+  function fail() { busy = false; b.disabled = false; b.classList.remove("rolling"); label.textContent = "ROLL A LUCKY GAME"; m.textContent = "Could not find a game right now. Please check your internet and try again."; }
   b.addEventListener("click", function () {
-    if (busy) return; busy = true; b.disabled = true; b.classList.add("rolling"); m.textContent = "Picking a game for you…";
+    if (busy) return; busy = true; b.disabled = true; b.classList.add("rolling"); m.textContent = "Rolling the dice…";
     load().then(function (l) {
       if (!l.length) throw 0;
       var g = l[Math.floor(Math.random() * l.length)];
-      label.textContent = "LET'S GO!"; m.textContent = "Your surprise: " + g.title;
-      setTimeout(function () { location.href = "/games/" + slug(g.title) + "/"; }, 700);
+      label.textContent = "LET'S GO!"; m.textContent = "Your lucky game: " + g.title;
+      setTimeout(function () { location.href = (/^(?!www\.)[a-z0-9-]+\.untils\.in$/i.test(location.hostname) ? "https://untils.in" : "") + "/games/" + slug(g.title) + "/"; }, 700);
     }).catch(fail);
   });
 })();

@@ -6,7 +6,7 @@
     if (location.hostname === "developer.untils.in") p = "/developers" + (p === "/" ? "" : p); /* developer pages live at the root of the subdomain */
     var dev = /^\/developers(\/|$)/.test(p) && p !== "/developers/docs";
     [].forEach.call(document.querySelectorAll("footer.sf .sf-c a[href]"), function (a) {
-      var h = a.getAttribute("href"); if (h.charAt(0) !== "/") return;
+      var h = a.getAttribute("data-h0") || a.getAttribute("href"); if (h.charAt(0) !== "/") return;
       var t = norm(h), hide = false;
       if (t === "/games") hide = false;
       else if (t === "/developers") hide = dev;
@@ -95,4 +95,60 @@
     draw(""); document.body.appendChild(ov); document.body.style.overflow = "hidden"; q.focus();
   }
   btn.onclick = open;
+})();
+
+
+/* ===== developer subdomain: direct links + "Play on UNTILS" footer section =====
+   - links to the developer portal always go to developer.untils.in (no old untils.in/developers/ hop)
+   - on developer.untils.in (or any other subdomain) the footer gets an extra section that leads back to untils.in
+   - untils.in itself shows none of this */
+(function () {
+  var H = location.hostname, DEV = "developer.untils.in", MAIN = "https://untils.in";
+  var onDev = H === DEV, onMain = /^(www\.)?untils\.in$/i.test(H), isSub = /^(?!www\.)[a-z0-9-]+\.untils\.in$/i.test(H);
+  var DEVP = /^\/developers(\/.*)?$/, MAINP = /^\/(games|about|contact|terms|privacy|genre|live|store|cart)(\/|\?|#|$)/;
+  function fix(a) {
+    var h = a.getAttribute("href"); if (!h || h.charAt(0) !== "/" || h.charAt(1) === "/") return;
+    var n = null;
+    if (DEVP.test(h)) { var r = h.replace(/^\/developers/, "") || "/"; if (r.charAt(0) !== "/") r = "/" + r; n = onDev ? r : (onMain ? "https://" + DEV + r : null); }
+    else if (onDev && MAINP.test(h)) n = MAIN + h;
+    if (n && n !== h) { if (!a.hasAttribute("data-h0")) a.setAttribute("data-h0", h); a.setAttribute("href", n); }
+  }
+  function scan() { [].forEach.call(document.querySelectorAll('a[href^="/"]'), fix); }
+  if (onDev || onMain) {
+    scan();
+    if (window.MutationObserver) {
+      var q = 0;
+      new MutationObserver(function () { if (q) return; q = requestAnimationFrame(function () { q = 0; scan(); }); })
+        .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    }
+  }
+  if (!isSub) return;
+
+  /* 404 on a subdomain keeps the developer look */
+  var nf = document.querySelector("main.nf"), lg = document.querySelector("header .logo");
+  if (nf && lg && onDev) { lg.src = "/assets/img/dev-logo.png?v=1"; lg.alt = "UNTILS for Developers"; lg.width = 124; lg.height = 54; }
+
+  var inn = document.querySelector("footer.sf .sf-in"); if (!inn || inn.querySelector(".sf-main")) return;
+  var d = document.createElement("div"); d.className = "sf-c sf-main";
+  d.innerHTML = '<h4>PLAY ON UNTILS</h4>' +
+    '<a class="sf-site" href="' + MAIN + '/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9S14.6 18.4 12 21c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg><span>untils.in</span></a>' +
+    '<button type="button" class="sf-roll" id="sfRoll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span>ROLL A LUCKY GAME</span></button>' +
+    '<p class="sf-rm" id="sfRm" role="status" aria-live="polite"></p>';
+  inn.appendChild(d); inn.classList.add("has-main");
+  var b = d.querySelector("#sfRoll"), lab = b.querySelector("span"), m = d.querySelector("#sfRm"), busy = false;
+  var touch = false; try { touch = window.matchMedia("(pointer:coarse)").matches; } catch (e) {}
+  function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  function reset(msg) { busy = false; b.disabled = false; b.classList.remove("rolling"); lab.textContent = "ROLL A LUCKY GAME"; m.textContent = msg || ""; }
+  b.addEventListener("click", function () {
+    if (busy) return; busy = true; b.disabled = true; b.classList.add("rolling"); m.textContent = "Rolling the dice…";
+    fetch(MAIN + "/api/live", { cache: "no-store" }).catch(function () { return fetch("/api/live", { cache: "no-store" }); })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        var l = (j.games || []).filter(function (g) { return g && slug(g.title) && !(touch && g.device === "desktop"); });
+        if (!l.length) throw 0;
+        var g = l[Math.floor(Math.random() * l.length)];
+        lab.textContent = "LET'S GO!"; m.textContent = "Your lucky game: " + g.title;
+        setTimeout(function () { location.href = MAIN + "/games/" + slug(g.title) + "/"; }, 700);
+      }).catch(function () { reset("Could not find a game right now. Please try again."); });
+  });
 })();
