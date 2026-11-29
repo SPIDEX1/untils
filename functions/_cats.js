@@ -26,6 +26,9 @@ export function catsOf(games, cats) {
 /* every category of a game (1 to 5); old games only have one */
 export const gameCats = g => [...new Set((Array.isArray(g.categories) && g.categories.length ? g.categories : [g.category]).map(canon).filter(Boolean))];
 export const gamesIn = (games, name) => games.filter(g => gameCats(g).indexOf(name) > -1);
+/* the MAIN category of a game = the first category the developer picked. A game can sit in up to 5 categories, but it is only "a <main> game" for its first one. */
+export const mainCat = g => gameCats(g)[0] || "";
+export const mainIn = (games, name) => games.filter(g => mainCat(g) === name);
 export const imgOf = (cats, name, big) => { const c = cats.find(c => c.name === name); return c ? (big ? c.big || c.img : c.img) || FALLBACK_IMG : FALLBACK_IMG; };
 
 /* admin helpers: a clean category name and a picture sent as base64 */
@@ -102,6 +105,7 @@ export const UI_CSS = '<style>' +
   '.cx:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(10,108,255,.28)}.cx img{width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none}.cx span{min-width:0;overflow-wrap:anywhere}' +
   '.tx{color:#233652;line-height:1.75;font-size:15px;min-width:0}.tx h2{margin:0 0 14px;font-size:30px;line-height:1.2}.tx h3{margin:24px 0 8px;font-size:19px}.tx h4{margin:14px 0 2px;font-size:15px}' +
   '.tx p{margin:0 0 12px;max-width:900px}.tx ul,.tx ol{margin:6px 0 12px;padding-left:22px;max-width:900px}.tx li{margin:4px 0}.tx li span{color:#6a7c96;font-size:13px}.tx a{color:#0a6cff;font-weight:700;text-decoration:none}.tx a:hover{text-decoration:underline}' +
+  '.tx .hm-lead{font-size:17px;line-height:1.7;color:#0b1b3a}' +
   '.hm-wrap{max-width:1200px;margin:30px auto 12px;padding:0 3vw}.hm-text{background:#fff;border-radius:24px;box-shadow:var(--sh);padding:30px 32px}' +
   '.gx-main{max-width:1200px;margin:0 auto;padding:26px 3vw 60px}.gx-main h1{margin:0 0 6px;font-size:clamp(30px,5vw,46px);line-height:1.15}.gx-lead{max-width:760px;color:var(--mut);margin:0 0 4px}' +
   '.gx-main .grid{padding:16px 0 6px}.gx-main .th img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}.gx-main .cx-sec{padding:0;margin:30px 0 0}' +

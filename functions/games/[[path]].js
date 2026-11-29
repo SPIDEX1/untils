@@ -1,5 +1,5 @@
 import { liveGames, esc, slugOf } from "../_seo.js";
-import { withHome } from "../_home.js";
+import { plainReq, withHome } from "../_home.js";
 import { canon, gameCats } from "../_cats.js";
 
 /* /games/ and /games/<slug>/ both serve the SPA shell (/games/index.html).
@@ -7,7 +7,7 @@ import { canon, gameCats } from "../_cats.js";
    title, description, canonical URL and schema without running JavaScript. */
 export async function onRequestGet({ request, env, params }) {
   const u = new URL(request.url); u.pathname = "/games/"; u.search = "";
-  const shell = await env.ASSETS.fetch(new Request(u, request));
+  const shell = await env.ASSETS.fetch(plainReq(u, request));
   const seg = (params.path || []).filter(Boolean);
   if (!seg.length) return withHome(shell, env);
   let g = null, all = [];
@@ -56,6 +56,6 @@ export async function onRequestGet({ request, env, params }) {
         (other.length ? '<h2>Other games to try</h2><ul>' + other.map(li).join("") + '</ul>' : '') + '</div>', { html: true });
     } });
   const res = rw.transform(shell);
-  const h = new Headers(res.headers); h.set("Cache-Control", "public, max-age=300");
+  const h = new Headers(res.headers); h.set("Cache-Control", "public, max-age=300"); ["ETag", "Last-Modified", "Content-Length"].forEach(k => h.delete(k));
   return new Response(res.body, { status: 200, headers: h });
 }

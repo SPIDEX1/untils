@@ -1,5 +1,6 @@
 import { esc, slugOf } from "./_seo.js";
-import { CAT_INFO, MIN_CAT, UI_CSS, base, canon, catsOf, gamesIn, imgOf, infoOf, label, tipOf, tilesHTML } from "./_cats.js";
+import { CAT_INFO, MIN_CAT, UI_CSS, base, canon, catsOf, gamesIn, imgOf, infoOf, label, mainCat, tipOf, tilesHTML } from "./_cats.js";
+import { aboutHTML } from "./_catabout.js";
 /* /genre/ and /genre/<category>/ page builders. Pure functions (not a route). `cats` = the category list. */
 const clip = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; };
 /* same game card as the front page (name + shine show on pointer / finger hold) */
@@ -27,13 +28,13 @@ export function catPage(games, seg, cats) {
   if (!name) return null;
   const list = gamesIn(games, name), cl = base(name).toLowerCase(), L = label(name), N = list.length, url = "https://untils.in/genre/" + slugOf(name) + "/";
   const intro = infoOf(name), tip = tipOf(name);
-  const top = list.slice().sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || (b.launched || 0) - (a.launched || 0)).slice(0, 5);
+  const top = list.slice().sort((a, b) => (mainCat(b) === name ? 1 : 0) - (mainCat(a) === name ? 1 : 0) || (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || (b.launched || 0) - (a.launched || 0)).slice(0, 5); /* games whose MAIN category this is come first */
   const grid = N ? '<div class="grid">' + list.map(card).join("") + "</div>" :
     '<div class="gx-empty"><b>No ' + esc(cl) + ' games yet.</b> New games are added all the time, so please check back soon. Meanwhile you can <a href="/games/" style="color:var(--ac);font-weight:700">play all UNTILS games</a>.</div>';
   const faq = (q, a) => "<h4>" + q + "</h4><p>" + a + "</p>";
   const body = '<div class="tx"><h2>Play Free ' + esc(L) + " Online on UNTILS</h2><p>" + esc(intro) + "</p>" +
     (N ? "<p>There " + (N === 1 ? "is <b>1 free " + esc(cl) + " game</b>" : "are <b>" + N + " free " + esc(cl) + " games</b>") + " on UNTILS right now. All of them play in your browser on mobile and PC, with nothing to download.</p>" : "<p>We are adding " + esc(cl) + " games to UNTILS. Developers upload them themselves, and every game is checked by our team before it goes live.</p>") +
-    (top.length ? "<h3>Top " + esc(cl) + " games</h3><ol>" + top.map(g => '<li><a href="/games/' + esc(g.slug) + '/">' + esc(g.title) + "</a> <span>" + esc(clip(g.description, 110)) + "</span></li>").join("") + "</ol>" : "") +
+    aboutHTML(name) + (top.length ? "<h3>Top " + esc(cl) + " games</h3><ol>" + top.map(g => '<li><a href="/games/' + esc(g.slug) + '/">' + esc(g.title) + "</a> <span>" + esc(clip(g.description, 110)) + "</span></li>").join("") + "</ol>" : "") +
     (tip ? "<h3>Tips for " + esc(cl) + " games</h3><p>" + esc(tip) + "</p>" : "") +
     "<h3>Why play " + esc(cl) + " games on UNTILS?</h3><p>Every game on UNTILS is free and opens right in your browser, so you can start playing in seconds on your phone, tablet or computer. Our team checks each game before it goes live.</p>" +
     "<h3>Questions about " + esc(cl) + " games</h3>" +
