@@ -131,23 +131,32 @@
   var inn = document.querySelector("footer.sf .sf-in"); if (!inn || inn.querySelector(".sf-main")) return;
   var d = document.createElement("div"); d.className = "sf-c sf-main";
   d.innerHTML = '<h4>PLAY ON UNTILS</h4>' +
-    '<a class="sf-site" href="' + MAIN + '/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9S14.6 18.4 12 21c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg><span>untils.in</span></a>' +
-    '<button type="button" class="sf-roll" id="sfRoll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span>ROLL A LUCKY GAME</span></button>' +
+    '<a href="' + MAIN + '/">untils.in</a>' +
+    '<button type="button" class="sf-roll" id="sfRoll"><span>Roll a Lucky Game</span></button>' +
     '<p class="sf-rm" id="sfRm" role="status" aria-live="polite"></p>';
+  if (!document.getElementById("sfMainCss")) {
+    var st = document.createElement("style"); st.id = "sfMainCss";
+    st.textContent = ".sf-in.has-main{grid-template-columns:1.3fr 1fr 1fr 1.2fr}.sf-main{min-width:0}" +
+      ".sf .sf-roll{display:block;width:auto;margin:0;padding:4px 0;border:0;background:none;box-shadow:none;border-radius:0;cursor:pointer;text-align:left;font:700 15px var(--fh,inherit);letter-spacing:0;color:var(--mut)}" +
+      ".sf .sf-roll:hover{color:var(--ac)}.sf .sf-roll:disabled{opacity:.7;cursor:progress}" +
+      ".sf-rm{margin:8px 0 0;min-height:16px;font-weight:700;font-size:13px;color:var(--ac);overflow-wrap:anywhere}" +
+      "@media(max-width:900px){.sf-in.has-main{grid-template-columns:1fr 1fr}.sf-in.has-main .sf-main{grid-column:1/-1}}";
+    document.head.appendChild(st);
+  }
   inn.appendChild(d); inn.classList.add("has-main");
   var b = d.querySelector("#sfRoll"), lab = b.querySelector("span"), m = d.querySelector("#sfRm"), busy = false;
   var touch = false; try { touch = window.matchMedia("(pointer:coarse)").matches; } catch (e) {}
   function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
-  function reset(msg) { busy = false; b.disabled = false; b.classList.remove("rolling"); lab.textContent = "ROLL A LUCKY GAME"; m.textContent = msg || ""; }
+  function reset(msg) { busy = false; b.disabled = false; b.classList.remove("rolling"); lab.textContent = "Roll a Lucky Game"; m.textContent = msg || ""; }
   b.addEventListener("click", function () {
-    if (busy) return; busy = true; b.disabled = true; b.classList.add("rolling"); m.textContent = "Rolling the dice…";
+    if (busy) return; busy = true; b.disabled = true;  m.textContent = "Rolling the dice…";
     fetch(MAIN + "/api/live", { cache: "no-store" }).catch(function () { return fetch("/api/live", { cache: "no-store" }); })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (j) {
         var l = (j.games || []).filter(function (g) { return g && slug(g.title) && !(touch && g.device === "desktop"); });
         if (!l.length) throw 0;
         var g = l[Math.floor(Math.random() * l.length)];
-        lab.textContent = "LET'S GO!"; m.textContent = "Your lucky game: " + g.title;
+        lab.textContent = "Let's go!"; m.textContent = "Your lucky game: " + g.title;
         setTimeout(function () { location.href = MAIN + "/games/" + slug(g.title) + "/"; }, 700);
       }).catch(function () { reset("Could not find a game right now. Please try again."); });
   });
